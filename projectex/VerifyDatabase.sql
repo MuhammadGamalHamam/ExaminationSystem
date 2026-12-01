@@ -1,9 +1,9 @@
 -- ============================================================
--- Test-Full-DB.sql
+-- VerifyDatabase.sql
 -- اختبار شامل ذاتي الفحص لقاعدة البيانات والمنطق — من SSMS فقط
 -- ============================================================
 -- قبل التشغيل: شغّل ExaminationTest.sql (قاعدة جديدة)
---              أو ReviewFixes.sql (قاعدة موجودة) أولًا.
+--              أو UpgradeDatabase.sql (قاعدة موجودة) أولًا.
 -- التشغيل: افتح الملف في SSMS على قاعدة ExaminationTest واضغط F5.
 -- النتيجة: قائمة PASS / FAIL لكل فحص + ملخص في النهاية.
 --   ALL TESTS PASSED = قاعدة البيانات والمنطق سليمان.
@@ -42,20 +42,20 @@ IF EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
            WHERE TABLE_NAME = 'Exams' AND COLUMN_NAME = 'DurationMinutes'
              AND DATA_TYPE = 'int' AND IS_NULLABLE = 'YES')
 BEGIN PRINT 'PASS - A3: Exams.DurationMinutes exists (INT, nullable)'; SET @pass = @pass + 1; END
-ELSE BEGIN PRINT 'FAIL - A3: Exams.DurationMinutes is missing or wrong type (run ReviewFixes.sql step 4)'; SET @fail = @fail + 1; END
+ELSE BEGIN PRINT 'FAIL - A3: Exams.DurationMinutes is missing or wrong type (run UpgradeDatabase.sql step 4)'; SET @fail = @fail + 1; END
 
 -- 4) اسم المستخدم NVARCHAR(200) NOT NULL (يقبل الفهرس الفريد)
 IF EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
            WHERE TABLE_NAME = 'Login_User' AND COLUMN_NAME = 'UserName'
              AND DATA_TYPE = 'nvarchar' AND CHARACTER_MAXIMUM_LENGTH = 200 AND IS_NULLABLE = 'NO')
 BEGIN PRINT 'PASS - A4: Login_User.UserName is NVARCHAR(200) NOT NULL'; SET @pass = @pass + 1; END
-ELSE BEGIN PRINT 'FAIL - A4: UserName is still nvarchar(max) or nullable (run ReviewFixes.sql step 1)'; SET @fail = @fail + 1; END
+ELSE BEGIN PRINT 'FAIL - A4: UserName is still nvarchar(max) or nullable (run UpgradeDatabase.sql step 1)'; SET @fail = @fail + 1; END
 
 -- 5) الفهارس الفريدة الثلاثة موجودة
 IF (SELECT COUNT(*) FROM sys.indexes
     WHERE name IN ('UX_Login_User_UserName','UX_Student_Degree_Student_Exam','UX_Exam_Question_Exam_Question')) = 3
 BEGIN PRINT 'PASS - A5: all 3 unique indexes exist'; SET @pass = @pass + 1; END
-ELSE BEGIN PRINT 'FAIL - A5: a unique index is missing (run ReviewFixes.sql steps 1-3)'; SET @fail = @fail + 1; END
+ELSE BEGIN PRINT 'FAIL - A5: a unique index is missing (run UpgradeDatabase.sql steps 1-3)'; SET @fail = @fail + 1; END
 
 -- 6) عدد المفاتيح الأجنبية = 27
 IF (SELECT COUNT(*) FROM sys.foreign_keys
@@ -72,7 +72,7 @@ IF EXISTS (SELECT 1 FROM sys.foreign_keys fk
                          WHERE fkc.constraint_object_id = fk.object_id
                            AND fkc.parent_column_id = COLUMNPROPERTY(OBJECT_ID('dbo.Instructors'), 'Manager_Id', 'ColumnId')))
 BEGIN PRINT 'PASS - A7: Instructors.Manager_Id references Managers'; SET @pass = @pass + 1; END
-ELSE BEGIN PRINT 'FAIL - A7: Instructors.Manager_Id still references Instructors (run ReviewFixes.sql step 6)'; SET @fail = @fail + 1; END
+ELSE BEGIN PRINT 'FAIL - A7: Instructors.Manager_Id still references Instructors (run UpgradeDatabase.sql step 6)'; SET @fail = @fail + 1; END
 
 -- 8) جدول المديرين: login_id إجباري ومرتبط بحساب الدخول مع حذف متتابع
 IF EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS

@@ -8,7 +8,7 @@ namespace projectex
     public partial class Exam
     {
         // مدة الامتحان بالدقائق؛ null تعني الافتراضي 90 دقيقة
-        // يقابله عمود DurationMinutes في جدول Exams (يضاف بسكربت ReviewFixes.sql)
+        // يقابله عمود DurationMinutes في جدول Exams (يضاف بسكربت UpgradeDatabase.sql)
         public int? DurationMinutes { get; set; }
     }
 }
