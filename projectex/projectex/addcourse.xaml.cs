@@ -37,14 +37,15 @@ namespace projectex
                 cmb1.SelectedValue = "Track_Id";
                 cmb1.SelectedIndex = 0;
 
-                cmb2.ItemsSource = context.Instructors.ToList();
+                // المدرسون المحذوفون لا يظهرون في قائمة اختيار مدرس الكورس
+                cmb2.ItemsSource = context.Instructors.Where(i => i.isdeleted != true).ToList();
                 cmb2.DisplayMemberPath = "Instructor_Name";
                 cmb2.SelectedValue = "Instructor_Id";
                 cmb2.SelectedIndex = 0;
             }
             catch (Exception E)
             {
-                MessageBox.Show("Some invalid input!! please try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Could not load tracks and instructors. Please check the database connection and try again.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -54,16 +55,39 @@ namespace projectex
             { 
             if (coursename.Text != "" && maxdegree.Text != "" && mindegree.Text != "" && discription.Text != "" && cmb1.SelectedIndex != -1 && cmb2.SelectedIndex != -1)
             {
-                var trackid = ((Track)cmb1.SelectedValue);
+                // نأخذ العناصر المختارة نفسها بدل قيمها النصية
+                var trackid = cmb1.SelectedItem as Track;
+                var instructoridx = cmb2.SelectedItem as Instructor;
+                if (trackid == null || instructoridx == null)
+                {
+                    MessageBox.Show("Please choose the track and the instructor.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
                 int track_id1 = trackid.Track_Id;
-
-                var instructoridx = ((Instructor)cmb2.SelectedValue);
                 int instructor_id1 = instructoridx.Instructor_Id;
 
-                string course_name = coursename.Text;
-                string coursediscribe = discription.Text;
-                int max = int.Parse(maxdegree.Text);
-                int min = int.Parse(mindegree.Text);
+                string course_name = coursename.Text.Trim();
+                string coursediscribe = discription.Text.Trim();
+                if (course_name == "" || coursediscribe == "")
+                {
+                    MessageBox.Show("Please enter the course name and description.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                // الدرجتان يجب أن تكونا رقمين صحيحين وأن يكون الحد الأدنى بين صفر والأقصى
+                int max;
+                int min;
+                if (!int.TryParse(maxdegree.Text, out max) || !int.TryParse(mindegree.Text, out min) || max < 0 || min < 0 || min > max)
+                {
+                    MessageBox.Show("Please enter valid degrees (0 <= Min Degree <= Max Degree).", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                // كورس بنفس الاسم في نفس المسار مكرر: نرفضه
+                bool nameExists = context.Courses.Any(c => c.Course_Name == course_name && c.Track_Id == track_id1);
+                if (nameExists)
+                {
+                    MessageBox.Show("A course with this name already exists in this track.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
 
                 var course = new Course
                 {
@@ -91,7 +115,7 @@ namespace projectex
         }
                         catch (Exception E)
             {
-                MessageBox.Show("Some invalid input!! please try again","Error",MessageBoxButton.OK,MessageBoxImage.Error);
+                MessageBox.Show("Could not complete the operation. Please check the data and the database connection and try again","Error",MessageBoxButton.OK,MessageBoxImage.Error);
             }
         }
 

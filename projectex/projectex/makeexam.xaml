@@ -26,6 +26,8 @@
             <Label Content="Number of MCQ " HorizontalAlignment="Left" Margin="32,176,0,0" VerticalAlignment="Top" RenderTransformOrigin="0.868,6.135"/>
             <Label Content="Number of True And False" HorizontalAlignment="Left" Margin="32,222,0,0" VerticalAlignment="Top" RenderTransformOrigin="0.489,3.481"/>
             <Label Content="Number of Text" HorizontalAlignment="Left" Margin="32,275,0,0" VerticalAlignment="Top" Width="140"/>
+            <Label Content="Duration (minutes)" HorizontalAlignment="Left" Margin="32,320,0,0" VerticalAlignment="Top" Width="140"/>
+            <TextBox BorderBrush="Black" HorizontalAlignment="Left" Height="23" Margin="195,320,0,0" TextWrapping="Wrap" x:Name="duration" Text="90" VerticalAlignment="Top" Width="155"/>
             <Label Content="*For each point*" HorizontalAlignment="Left" Margin="405,195,0,0" VerticalAlignment="Top" Foreground="Red" RenderTransformOrigin="2.686,-0.078"/>
             <Label Content="*For each point*" HorizontalAlignment="Left" Margin="405,240,0,0" VerticalAlignment="Top" Foreground="Red" RenderTransformOrigin="2.686,-0.078"/>
             <Label Content="*For each point*" HorizontalAlignment="Left" Margin="405,290,0,0" VerticalAlignment="Top" Foreground="Red" RenderTransformOrigin="2.686,-0.078"/>

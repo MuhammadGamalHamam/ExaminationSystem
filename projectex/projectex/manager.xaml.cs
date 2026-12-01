@@ -25,6 +25,13 @@ namespace projectex
         {
             InitializeComponent();
             user_id = userid;
+            // لا يفتح المدير إلا بجلسة مدير سارية لنفس الشخص، وإلا يُغلق فورًا
+            if (userid == 0 || !Session.IsInRole(1) || Session.PersonId != userid)
+            {
+                MessageBox.Show("Access denied. Please log in again.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                this.Loaded += (s, e) => this.Close();
+                return;
+            }
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
@@ -41,8 +48,17 @@ namespace projectex
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            var query = context.Instructors.Where(c => c.Instructor_Id == user_id).Select(c => c.Instructor_Name).FirstOrDefault();
-            welcome.Text = $"wellcome {query}";
+            try
+            {
+                // اسم الترحيب يأتي من جدول المديرين المستقل لا من جدول المدرسين
+                var query = context.Managers.Where(c => c.Manager_Id == user_id).Select(c => c.Manager_Name).FirstOrDefault();
+                // الاسم قد يكون غائبًا إن حُذف السجل بعد الدخول: نرحب دون اسم بدل الفراغ
+                welcome.Text = "Welcome " + (query ?? "");
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("Could not load your data. Please check the database connection and try again.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void Button_Click_2(object sender, RoutedEventArgs e)
@@ -69,14 +85,13 @@ namespace projectex
             assignstudenttoexam.Show();
         }
 
-        private void Button_Click_6(object sender, RoutedEventArgs e)
+        // تسجيل الخروج: نمسح الجلسة ونفتح شاشة الدخول من جديد
+        private void Logout_Click(object sender, RoutedEventArgs e)
         {
-
-        }
-
-        private void Button_Click_7(object sender, RoutedEventArgs e)
-        {
-
+            Session.Clear();
+            MainWindow login = new MainWindow();
+            login.Show();
+            this.Close();
         }
 
         private void Button_Click_8(object sender, RoutedEventArgs e)
@@ -125,6 +140,30 @@ namespace projectex
         {
             DesignExam designExam = new DesignExam(user_id);
             designExam.Show();
+        }
+
+        private void Button_Click_16(object sender, RoutedEventArgs e)
+        {
+            CourseResults results = new CourseResults(user_id);
+            results.Show();
+        }
+
+        private void Button_Click_17(object sender, RoutedEventArgs e)
+        {
+            GradeTextAnswers grading = new GradeTextAnswers(user_id);
+            grading.Show();
+        }
+
+        private void Button_Click_18(object sender, RoutedEventArgs e)
+        {
+            addmanager addManager = new addmanager();
+            addManager.Show();
+        }
+
+        private void Button_Click_19(object sender, RoutedEventArgs e)
+        {
+            updatemanager updateManager = new updatemanager();
+            updateManager.Show();
         }
     }
 }

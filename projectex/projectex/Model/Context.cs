@@ -1,21 +1,49 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data.Entity;
-using System.Data.Entity.Infrastructure;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using System;
 
 namespace projectex
 {
-    public partial class Context: DbContext
+    public partial class Context : DbContext
     {
-        public Context()
-           : base("data source=.;initial catalog=Examination_test;integrated security=True")
-        {
-            Database.SetInitializer<Context>(new CreateDatabaseIfNotExists<Context>());
+        // سلسلة الاتصال نفسها التي كان يستخدمها المشروع من قبل.
+        // TrustServerCertificate=True ضرورية لأن Microsoft.Data.SqlClient
+        // يشفّر الاتصال افتراضيًا، وشهادة SQL Server المحلية موقعة ذاتيًا.
+        private const string ConnectionString =
+            "data source=.;initial catalog=ExaminationTest;integrated security=True;TrustServerCertificate=True";
 
+        public Context()
+        {
         }
+
+        public Context(DbContextOptions<Context> options) : base(options)
+        {
+        }
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            if (!optionsBuilder.IsConfigured)
+            {
+                optionsBuilder
+                    .UseLazyLoadingProxies()
+                    .UseSqlServer(ConnectionString);
+            }
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // بديل خاصية [Index(IsUnique = true)] القديمة على Student.student_code
+            // (خاصية EF6 غير موجودة في EF Core).
+            modelBuilder.Entity<Student>()
+                .HasIndex(s => s.student_code)
+                .IsUnique();
+        }
+
+        // ملحوظة: قاعدة البيانات تُنشأ من سكربت ExaminationTest.sql
+        // (بكل جداولها وبيانات البداية)، لذلك لا يوجد هنا إنشاء تلقائي
+        // لقاعدة البيانات كما كان في EF6 — وإن لم توجد القاعدة يظهر
+        // خطأ اتصال واضح عند الدخول بدل قاعدة فارغة بلا بيانات.
 
         public virtual DbSet<Branch> Branches { get; set; }
         public virtual DbSet<Course> Courses { get; set; }
@@ -23,8 +51,8 @@ namespace projectex
         public virtual DbSet<Exam_Question> Exam_Question { get; set; }
         public virtual DbSet<Instructor> Instructors { get; set; }
         public virtual DbSet<Intake> Intakes { get; set; }
-     
         public virtual DbSet<Login_User> Login_User { get; set; }
+        public virtual DbSet<Manager> Managers { get; set; }
         public virtual DbSet<MC_Question> MC_Question { get; set; }
         public virtual DbSet<MCQ_Answer> MCQ_Answer { get; set; }
         public virtual DbSet<Question> Questions { get; set; }

@@ -1,17 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
+using System; // استيراد الأنواع الأساسية مثل الاستثناءات
+using System.Collections.Generic; // استيراد القوائم العامة
+using System.Linq; // استيراد الاستعلامات مثل Where و FirstOrDefault
+using System.Text; // استيراد عمليات النصوص
+using System.Threading.Tasks; // استيراد المهام غير المتزامنة
+using System.Windows; // استيراد أساسيات واجهات WPF مثل Window و MessageBox
+using System.Windows.Controls; // استيراد عناصر التحكم مثل الأزرار ومربعات النص
+using System.Windows.Data; // استيراد ربط البيانات
+using System.Windows.Documents; // استيراد عناصر المستندات
+using System.Windows.Input; // استيراد أحداث الإدخال مثل النقر
+using System.Windows.Media; // استيراد الوسائط والرسوم
+using System.Windows.Media.Imaging; // استيراد التعامل مع الصور
+using System.Windows.Shapes; // استيراد الأشكال الرسومية
 
+// مساحة الاسم نفسها المستخدمة في باقي المشروع
 namespace projectex
 {
     /// <summary>
@@ -25,115 +26,125 @@ namespace projectex
             InitializeComponent();
         }
 
-     
-
         private void Button_Click(object sender, RoutedEventArgs e)
         {
-            if(trackname.Text!="")
+            try
             {
-                string ititrackname = trackname.Text;
-                var tracknamequery = context.Tracks.Where(c => c.Track_Name == ititrackname).
-                 FirstOrDefault();
-
-                var track = new Track();
-                if (tracknamequery == null)
+                if (trackname.Text != "")
                 {
-                    track.Track_Name = ititrackname;
-                    context.Tracks.Add(track);
-                    context.SaveChanges();
-                    MessageBox.Show("track added successfully", "Successfully Completed", MessageBoxButton.OK, MessageBoxImage.Information);
-                    trackname.Text = "";
+                    // نحذف المسافات قبل فحص التكرار حتى لا يُقبل "C# " و "C#" كمسارين
+                    string ititrackname = trackname.Text.Trim();
+                    if (ititrackname == "")
+                    {
+                        MessageBox.Show("Please , Enter Track name First", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+                    var tracknamequery = context.Tracks.Where(c => c.Track_Name == ititrackname).
+                     FirstOrDefault();
+
+                    var track = new Track();
+                    if (tracknamequery == null)
+                    {
+                        track.Track_Name = ititrackname;
+                        context.Tracks.Add(track);
+                        context.SaveChanges();
+                        MessageBox.Show("track added successfully", "Successfully Completed", MessageBoxButton.OK, MessageBoxImage.Information);
+                        trackname.Text = "";
+                    }
+                    else
+                    {
+                        MessageBox.Show("this track added before", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    }
                 }
                 else
                 {
-                    MessageBox.Show("this track added before", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("Please , Enter Track name First", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
-            else
+            catch (Exception)
             {
-                MessageBox.Show("Please , Enter Track name First", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Could not add the track. Please check the database connection and try again.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
-
-
-/*
-            var itiq = context.ITIs.Where(c => c.Track_Id == tid && c.Intake_Id == inid && c.Branch_Id == bid).FirstOrDefault();
-            if (itiq == null)
-            {
-                var iti = new ITI
-                {
-                    Branch_Id = bid,
-                    Intake_Id = inid,
-                    Track_Id = tid
-                };
-                context.ITIs.Add(iti);
-                context.SaveChanges();
-            }
-            */
-           
         }
 
         private void Button_Click_1(object sender, RoutedEventArgs e)
         {
-            if(branchname.Text!="")
+            try
             {
-                string bname = branchname.Text;
-                var branchnamequery = context.Branches.Where(c => c.Branch_Name == bname).
-                    FirstOrDefault();
-                var branch = new Branch();
-                if (branchnamequery == null)
+                if (branchname.Text != "")
                 {
-                    branch.Branch_Name = bname;
-                    context.Branches.Add(branch);
-                    context.SaveChanges();
-                    MessageBox.Show("Branch added successfully", "Successfully Completed", MessageBoxButton.OK, MessageBoxImage.Information);
-                    branchname.Text = "";
+                    string bname = branchname.Text.Trim();
+                    if (bname == "")
+                    {
+                        MessageBox.Show("Please , enter a branch name", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+                    var branchnamequery = context.Branches.Where(c => c.Branch_Name == bname).
+                        FirstOrDefault();
+                    var branch = new Branch();
+                    if (branchnamequery == null)
+                    {
+                        branch.Branch_Name = bname;
+                        context.Branches.Add(branch);
+                        context.SaveChanges();
+                        MessageBox.Show("Branch added successfully", "Successfully Completed", MessageBoxButton.OK, MessageBoxImage.Information);
+                        branchname.Text = "";
+                    }
+                    else
+                    {
+                        MessageBox.Show("this Branch was added before", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    }
                 }
                 else
                 {
-                    MessageBox.Show("this Branch was added before", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("Please , enter a branch name", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
-            else
+            catch (Exception)
             {
-                MessageBox.Show("Please , enter a branch name", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Could not add the branch. Please check the database connection and try again.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
         private void Button_Click_2(object sender, RoutedEventArgs e)
         {
             try
-            { 
-            if(intakenumber.Text!="")
             {
-                int intakenum = Convert.ToInt32(intakenumber.Text);
-                var intakenumquery = context.Intakes.Where(c => c.Intake_Number == intakenum).
-                   FirstOrDefault();
-                var intake = new Intake();
-                if (intakenumquery == null)
+                if (intakenumber.Text != "")
                 {
+                    // رقم الدفعة يجب أن يكون رقمًا صحيحًا قبل أي بحث
+                    int intakenum;
+                    if (!int.TryParse(intakenumber.Text, out intakenum))
+                    {
+                        MessageBox.Show("Please enter a valid intake number.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+                    var intakenumquery = context.Intakes.Where(c => c.Intake_Number == intakenum).
+                       FirstOrDefault();
+                    var intake = new Intake();
+                    if (intakenumquery == null)
+                    {
 
-                    intake.Intake_Number = intakenum;
-                    context.Intakes.Add(intake);
-                    context.SaveChanges();
-                    MessageBox.Show("Intake added successfully", "Successfully Completed", MessageBoxButton.OK, MessageBoxImage.Information);
-                    intakenumber.Text = "";
+                        intake.Intake_Number = intakenum;
+                        context.Intakes.Add(intake);
+                        context.SaveChanges();
+                        MessageBox.Show("Intake added successfully", "Successfully Completed", MessageBoxButton.OK, MessageBoxImage.Information);
+                        intakenumber.Text = "";
+                    }
+                    else
+                    {
+                        MessageBox.Show("this Intake track added before", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    }
                 }
                 else
                 {
-                    MessageBox.Show("this Intake track added before", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("Please , Enter an Intake Number", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
-            else
+            catch (Exception)
             {
-                MessageBox.Show("Please , Enter an Intake Number", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
-            }
-            }
-            catch (Exception E)
-            {
-                MessageBox.Show("Some invalid input!! please try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Could not complete the operation. Please check the data and the database connection and try again.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
-
-   
     }
 }

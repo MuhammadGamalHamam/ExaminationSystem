@@ -14,7 +14,7 @@
         <DatePicker BorderBrush="Black" HorizontalAlignment="Left" Margin="633,104,0,0" VerticalAlignment="Top" x:Name="datebick" Width="129"/>
         <ComboBox BorderBrush="Black" HorizontalAlignment="Left" Margin="633,250,0,0" VerticalAlignment="Top" x:Name="cmb1" Width="129"/>
         <TextBox BorderBrush="Black" HorizontalAlignment="Left" Height="23" Margin="180,249,0,0" TextWrapping="Wrap" x:Name="user" Text="" VerticalAlignment="Top" Width="155"/>
-        <TextBox BorderBrush="Black" HorizontalAlignment="Left" Height="23" Margin="180,171,0,0" TextWrapping="Wrap" x:Name="pass" Text="" VerticalAlignment="Top" Width="155"/>
+        <PasswordBox BorderBrush="Black" HorizontalAlignment="Left" Height="23" Margin="180,171,0,0" x:Name="pass" VerticalAlignment="Top" Width="155"/>
         <Button FontWeight="Bold" Foreground="White" Background="#333333" Content="save" HorizontalAlignment="Left" Margin="663,374,0,0" VerticalAlignment="Top" Width="75" Click="Button_Click" Height="23"/>
         <Label FontWeight="Bold" FontSize="14" Content="Instructor Name" HorizontalAlignment="Left" Margin="34,91,0,0" VerticalAlignment="Top" Width="121"/>
         <Label FontWeight="Bold"  FontSize="14"  Content="Instructor Salary" HorizontalAlignment="Right" Margin="0,314,637,0" VerticalAlignment="Top" Width="121"/>

@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:projectex"
         mc:Ignorable="d"
-        Title="LoginUserUpdate" Height="550" Width="900" Background="#e1f4f3" FontWeight="Black">
+        Title="Update Login User" Height="550" Width="900" Background="#e1f4f3" FontWeight="Black">
     <Grid >
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -32,8 +32,8 @@
         <Label Content="User_Name:" x:Name="User_name" Grid.Row="1" Grid.Column="0" HorizontalAlignment="Right" Margin="0 20 0 0"/>
         <TextBox AcceptsReturn="True" TextWrapping="Wrap" x:Name="UserName" Grid.Row="1" Grid.Column="1" Margin="12,24,11,4"  Width="200"/>
 
-        <Label Content="Password:" x:Name="password" Grid.Row="2" Grid.Column="0" HorizontalAlignment="Right"/>
-        <TextBox AcceptsReturn="True" TextWrapping="Wrap" x:Name="Password" Grid.Row="2" Grid.Column="1" Margin="5" Width="200"/>
+        <Label Content="New Password:" x:Name="password" Grid.Row="2" Grid.Column="0" HorizontalAlignment="Right"/>
+        <PasswordBox x:Name="Password" Grid.Row="2" Grid.Column="1" Margin="5" Width="200"/>
 
         <Label Content="Position:" x:Name="position" Grid.Row="3" Grid.Column="0" HorizontalAlignment="Right"/>
         <!--<TextBox AcceptsReturn="True" TextWrapping="Wrap" x:Name="Position" Grid.Row="3" Grid.Column="1" Margin="5" Width="200"/>-->

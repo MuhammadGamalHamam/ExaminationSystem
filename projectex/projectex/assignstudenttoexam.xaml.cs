@@ -32,7 +32,9 @@ namespace projectex
         {
             try
             { 
+            // الطلاب المحذوفون لا يظهرون في قائمة التسجيل
             gridstudent.ItemsSource =( from students in context.Students
+                                      where students.isdeleted != true
                                       select new
                                       {
                                           students.Student_Id,
@@ -54,7 +56,7 @@ namespace projectex
         }
                         catch (Exception E)
             {
-                MessageBox.Show("Some invalid input!! please try again","Error",MessageBoxButton.OK,MessageBoxImage.Error);
+                MessageBox.Show("Could not complete the operation. Please check the data and the database connection and try again","Error",MessageBoxButton.OK,MessageBoxImage.Error);
             }
 
 }
@@ -63,13 +65,25 @@ namespace projectex
         {
             try
             { 
-            // var std = ((Student)cmb1.SelectedValue);
-            //int stdid = std.Student_Id;
+            // يجب اختيار طالب من الجدول وامتحان من القائمة قبل الحفظ
+            if (gridstudent.SelectedItem == null || cmb2.SelectedItem == null)
+            {
+                MessageBox.Show("Please choose a student and an exam first.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
             object Item = gridstudent.SelectedItem;
             int stdid = int.Parse((gridstudent.SelectedCells[0].Column.GetCellContent(Item) as TextBlock).Text);
 
-            var exam = ((Exam)cmb2.SelectedValue);
+            var exam = (Exam)cmb2.SelectedItem;
             int examid = exam.Exam_Id;
+
+            // الطالب يجب أن يكون مسجلًا في كورس الامتحان لا في أي تراك آخر
+            bool enrolled = context.Students_Course.Any(sc => sc.Student_Id == stdid && sc.Course_Id == exam.Course_Id);
+            if (!enrolled)
+            {
+                MessageBox.Show("This student is not enrolled in the course of this exam.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
 
             var query = context.Student_Degree.Where(c => c.Exam_Id == examid && c.Student_Id == stdid).FirstOrDefault();
             if (query == null)
@@ -92,13 +106,54 @@ namespace projectex
         }
                         catch (Exception E)
             {
-                MessageBox.Show("Some invalid input!! please try again","Error",MessageBoxButton.OK,MessageBoxImage.Error);
+                MessageBox.Show("Could not complete the operation. Please check the data and the database connection and try again","Error",MessageBoxButton.OK,MessageBoxImage.Error);
             }
 }
 
         private void gridstudent_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
            
+        }
+
+        // إلغاء تسجيل طالب من امتحان لم يؤدِّه بعد
+        private void Unassign_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (gridstudent.SelectedItem == null || cmb2.SelectedItem == null)
+                {
+                    MessageBox.Show("Please choose a student and an exam first.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                object Item = gridstudent.SelectedItem;
+                int stdid = int.Parse((gridstudent.SelectedCells[0].Column.GetCellContent(Item) as TextBlock).Text);
+                var exam = (Exam)cmb2.SelectedItem;
+                int examid = exam.Exam_Id;
+
+                var assignment = context.Student_Degree.FirstOrDefault(c => c.Exam_Id == examid && c.Student_Id == stdid);
+                if (assignment == null)
+                {
+                    MessageBox.Show("This student is not assigned to this exam.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                // طالب أدى الامتحان لا يُلغى تسجيله حتى لا تضيع نتيجته
+                if (assignment.isenterd == 1)
+                {
+                    MessageBox.Show("This student has already taken the exam and cannot be unassigned.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                if (!ConfirmDelete.Ask("Are you sure you want to unassign this student from the exam?"))
+                {
+                    return;
+                }
+                context.Student_Degree.Remove(assignment);
+                context.SaveChanges();
+                MessageBox.Show("Student unassigned.", "Successfully Completed", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("Could not unassign the student. Please check the database connection and try again.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 }

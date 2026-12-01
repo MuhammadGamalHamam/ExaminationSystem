@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:projectex"
         mc:Ignorable="d"
-        Title="Question_Update9" Height="450" Width="950" Loaded="Window_Loaded" FontWeight="Bold" Background="#e1f4f3">
+        Title="Update Question" Height="450" Width="950" Loaded="Window_Loaded" FontWeight="Bold" Background="#e1f4f3">
     <Grid>
 
         <Grid.RowDefinitions>
@@ -39,6 +39,10 @@
 
         <Button Margin="410,10,81,10" Background="#333333" Foreground="White" x:Name="save" Content="Save" Grid.Row="2" Click="Save_Click" Grid.ColumnSpan="2"/>
         <Button Margin="410,10,81,10" Background="#333333" Foreground="White" x:Name="delete" Content="Delete" Grid.Row="3" Click="Delete_Click" Grid.ColumnSpan="2" />
+        <Label Content="Options:" Grid.Row="4" Grid.Column="0" HorizontalAlignment="Right" Margin="0,0,71,0"/>
+        <ComboBox x:Name="Options_CmbBox" Grid.Row="4" Margin="418,5,89,5" Width="200" Grid.ColumnSpan="2"/>
+        <Button Margin="410,10,81,10" Background="#333333" Foreground="White" x:Name="SetCorrectOption_btn" Content="Set as Correct" Grid.Row="5" Click="SetCorrectOption_Click" Grid.ColumnSpan="2"/>
+        <Button Margin="410,10,81,10" Background="#333333" Foreground="White" x:Name="DeleteOption_btn" Content="Delete Option" Grid.Row="6" Click="DeleteOption_Click" Grid.ColumnSpan="2"/>
         <Label Content="Course Name : " Grid.Column="1" Margin="223,29,-224,0" Grid.RowSpan="2" Grid.ColumnSpan="2"></Label>
         <ComboBox HorizontalAlignment="Left" x:Name="cmb1" Margin="105,30,0,0" Width="120" Height="23" VerticalAlignment="Top" SelectionChanged="cmb1_SelectionChanged" Grid.Column="2"/>
 

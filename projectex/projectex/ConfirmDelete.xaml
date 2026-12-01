@@ -16,7 +16,7 @@
             <ColumnDefinition></ColumnDefinition>
         </Grid.ColumnDefinitions>
         <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Left"
-                   VerticalAlignment="Center" FontSize="40" Margin="60 0 0 0">Are you sure to delete this ?</TextBlock>
+                   VerticalAlignment="Center" FontSize="40" Margin="60 0 0 0" x:Name="confirmText">Are you sure to delete this ?</TextBlock>
         <Button Content="Yes" Grid.Row="1" FontSize="40" Width="300" Height="100" Click="Button_Click"></Button>
         <Button Content="NO" Grid.Row="1" Grid.Column="1" FontSize="40" Width="300" Height="100" Click="Button_Click_1"></Button>
 

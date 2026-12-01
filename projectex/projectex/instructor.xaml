@@ -5,9 +5,12 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:projectex"
         mc:Ignorable="d"
-        Title="instructor" Height="450" Width="800" Background="#e1f4f3">
+        Title="instructor" Height="450" Width="800" Background="#e1f4f3" Loaded="Window_Loaded">
     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
     <Grid>
+
+        <TextBlock HorizontalAlignment="Left" Margin="14,2,0,0" TextWrapping="Wrap" x:Name="welcome" Text="" VerticalAlignment="Top" Height="20" Width="300"/>
+        <Button Background="#333333" Foreground="White" Padding="10" Content="Logout" HorizontalAlignment="Right" Margin="0,2,10,0" VerticalAlignment="Top" Width="90" Click="Logout_Click"/>
 
         <WrapPanel>
             
@@ -27,6 +30,12 @@
         </WrapPanel>
         <WrapPanel>
             <Button Background="#333333" Foreground="White"  Content=" Exam Manually" FontWeight="Bold" HorizontalAlignment="Left" Margin="29,255,0,0" VerticalAlignment="Top" Width="169" Height="98" Click="Button_Click_15"/>
+        </WrapPanel>
+        <WrapPanel>
+            <Button Background="#333333" Foreground="White"  Content="Course Results" FontWeight="Bold" HorizontalAlignment="Left" Margin="29,380,0,0" VerticalAlignment="Top" Width="169" Height="98" Click="Button_Click_16"/>
+        </WrapPanel>
+        <WrapPanel>
+            <Button Background="#333333" Foreground="White"  Content="Grade Text Answers" FontWeight="Bold" HorizontalAlignment="Left" Margin="241,380,0,0" VerticalAlignment="Top" Width="198" Height="98" Click="Button_Click_17"/>
         </WrapPanel>
     </Grid>
     </ScrollViewer>

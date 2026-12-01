@@ -24,6 +24,35 @@ namespace projectex
         {
             InitializeComponent();
             user_id = userid;
+            // لا يفتح المدرس إلا بجلسة مدرس سارية لنفس الشخص، وإلا يُغلق فورًا
+            if (userid == 0 || !Session.IsInRole(2) || Session.PersonId != userid)
+            {
+                MessageBox.Show("Access denied. Please log in again.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                this.Loaded += (s, e) => this.Close();
+                return;
+            }
+        }
+
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var query = new Context().Instructors.Where(c => c.Instructor_Id == user_id).Select(c => c.Instructor_Name).FirstOrDefault();
+                welcome.Text = "Welcome " + (query ?? "");
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("Could not load your data. Please check the database connection and try again.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        // تسجيل الخروج: نمسح الجلسة ونفتح شاشة الدخول من جديد
+        private void Logout_Click(object sender, RoutedEventArgs e)
+        {
+            Session.Clear();
+            MainWindow login = new MainWindow();
+            login.Show();
+            this.Close();
         }
 
         private void Button_Click_5(object sender, RoutedEventArgs e)
@@ -60,6 +89,18 @@ namespace projectex
         {
             DesignExam designExam = new DesignExam(user_id);
             designExam.Show();
+        }
+
+        private void Button_Click_16(object sender, RoutedEventArgs e)
+        {
+            CourseResults results = new CourseResults(user_id);
+            results.Show();
+        }
+
+        private void Button_Click_17(object sender, RoutedEventArgs e)
+        {
+            GradeTextAnswers grading = new GradeTextAnswers(user_id);
+            grading.Show();
         }
     }
 }

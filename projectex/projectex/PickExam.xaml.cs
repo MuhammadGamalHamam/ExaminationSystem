@@ -52,7 +52,7 @@ namespace projectex
             }
             catch (Exception E)
             {
-                MessageBox.Show("Some invalid input!! please try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Could not complete the operation. Please check the data and the database connection and try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
         public void ShowCourses()
@@ -89,8 +89,6 @@ namespace projectex
                        select new { q.Question_Id, q.Question.Question_Body, q.Question.Question_Type, q.Exam.MCQ_Degree };
 
                 datagrid_showquestionsMCQ.ItemsSource = MCQquery.ToList();
-                //datagrid_showquestionsMCQ.DisplayMemberPath = "Question_Body";
-                //datagrid_showquestionsMCQ.SelectedValue = "Question_Id";
                 datagrid_showquestionsMCQ.SelectedIndex = 0;
 
 
@@ -104,8 +102,6 @@ namespace projectex
                        select new { q.Question_Id, q.Question.Question_Body, q.Question.Question_Type, q.Exam.T_F_Degree };
 
                 datagrid_showquestionsTF.ItemsSource = TFquery.ToList();
-                //datagrid_showquestionsTF.DisplayMemberPath = "Question_Body";
-                //datagrid_showquestionsTF.SelectedValue = "Question_Id";
                 datagrid_showquestionsTF.SelectedIndex = 0;
 
 
@@ -118,45 +114,19 @@ namespace projectex
 
 
                 datagrid_showquestionsText.ItemsSource = Textquery.ToList();
-                //datagrid_showquestionsText.DisplayMemberPath = "Question_Body";
-                //datagrid_showquestionsText.SelectedValue = "Question_Id";
                 datagrid_showquestionsText.SelectedIndex = 0;
             }
    
             }
             catch (Exception E)
             {
-                MessageBox.Show("Some invalid input!! please try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Could not complete the operation. Please check the data and the database connection and try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
 
 
-        // public void AddQuestionToExam()
-        // {
-        //     int type = ((Question)questions_cmbBox.SelectedValue).type;
-        //      int x = 0;
-        //     if (questions_cmbBox.SelectedValue != null && Exams_cmbBox.SelectedValue != null)
-        //     {
-        //         if (type == 1)
-        //         {
-        //                 x = ((Exam)Exams_cmbBox.SelectedValue).MCQ_Degree;
-        //         }
-        //         else if (type == 2)
-        //         {
-        //             x = ((Exam)Exams_cmbBox.SelectedValue).T_F_Degree;
-        //         }
-        //         else if (type == 3)
-        //         {
-        //             x = ((Exam)Exams_cmbBox.SelectedValue).Text_Degree;
-        //         }
-        //         if ((count + x) <= ((Course)Courses_cmbBox.SelectedValue).Max_Degree) 
-        //         {
-        //             questions.Add(((Question)questions_cmbBox.SelectedValue));
-        //         }
 
-        //    }
-        //}
 
 
 
@@ -165,88 +135,69 @@ namespace projectex
         {
             try
             { 
+            // فحص الاختيار أولًا قبل أي استخدام للقيم، وإلا ظهرت رسالة ودية لا انهيار
+            var selectedExam = Exams_cmbBox.SelectedItem as Exam;
+            var selectedQuestion = questions_cmbBox.SelectedItem as Question;
+            var selectedCourse = Courses_cmbBox.SelectedItem as Course;
+            if (selectedExam == null || selectedQuestion == null || selectedCourse == null)
+            {
+                MessageBox.Show("Please Choose an exam and a question to add", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
             int MCQCouter = datagrid_showquestionsMCQ.Items.Count;
             int TFCouter = datagrid_showquestionsTF.Items.Count;
             int TextCouter = datagrid_showquestionsText.Items.Count;
 
-            int MCQDegree = ((Exam)(Exams_cmbBox.SelectedValue)).MCQ_Degree;
-            int TFDegree = ((Exam)(Exams_cmbBox.SelectedValue)).T_F_Degree;
-            int TextDegree = ((Exam)(Exams_cmbBox.SelectedValue)).Text_Degree;
+            int MCQDegree = selectedExam.MCQ_Degree;
+            int TFDegree = selectedExam.T_F_Degree;
+            int TextDegree = selectedExam.Text_Degree;
 
-            int type = ((Question)questions_cmbBox.SelectedValue).type;
+            int type = selectedQuestion.type;
             int x = 0;
 
-
-            if (questions_cmbBox.SelectedValue != null && Exams_cmbBox.SelectedValue != null)
+            if (type == 1)
             {
-                if (type == 1)
-                {
-                    x = ((Exam)Exams_cmbBox.SelectedValue).MCQ_Degree;
-                }
-                else if (type == 2)
-                {
-                    x = ((Exam)Exams_cmbBox.SelectedValue).T_F_Degree;
-                }
-                else if (type == 3)
-                {
-                    x = ((Exam)Exams_cmbBox.SelectedValue).Text_Degree;
-                }
+                x = selectedExam.MCQ_Degree;
+            }
+            else if (type == 2)
+            {
+                x = selectedExam.T_F_Degree;
+            }
+            else if (type == 3)
+            {
+                x = selectedExam.Text_Degree;
+            }
 
-                if (((MCQCouter * MCQDegree) + (TFCouter * TFDegree) + (TextCouter * TextDegree) + x) <= ((Course)Courses_cmbBox.SelectedValue).Max_Degree)
+            if (((MCQCouter * MCQDegree) + (TFCouter * TFDegree) + (TextCouter * TextDegree) + x) <= selectedCourse.Max_Degree)
+            {
+                int Question_Id = selectedQuestion.Question_Id;
+                var query = context.Exam_Question.Where(c => c.Question_Id == Question_Id && c.Exam_Id == selectedExam.Exam_Id).FirstOrDefault();
+                if (query == null)
                 {
-                    int Question_Id = ((Question)questions_cmbBox.SelectedValue).Question_Id;
-                    var query = context.Exam_Question.Where(c => c.Question_Id == Question_Id&&c.Exam_Id==((Exam)Exams_cmbBox.SelectedValue).Exam_Id).FirstOrDefault();
-                    if(query==null)
+                    context.Exam_Question.Add(new Exam_Question
                     {
-                        context.Exam_Question.Add(new Exam_Question
-                        {
-                            Exam_Id = ((Exam)Exams_cmbBox.SelectedValue).Exam_Id,
-                            Question_Id = ((Question)questions_cmbBox.SelectedValue).Question_Id,
-                        });
-                        context.SaveChanges();
-                        MessageBox.Show("The Question is added Successfully", "Successfully Completed", MessageBoxButton.OK, MessageBoxImage.Information);
-                        x = 0;
-                    }
-                    else
-                    {
-                        MessageBox.Show("This Question is already added.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    }
+                        Exam_Id = selectedExam.Exam_Id,
+                        Question_Id = selectedQuestion.Question_Id,
+                    });
+                    context.SaveChanges();
+                    MessageBox.Show("The Question is added Successfully", "Successfully Completed", MessageBoxButton.OK, MessageBoxImage.Information);
+                    x = 0;
                 }
                 else
                 {
-                    MessageBox.Show("The total degrees of exam exceeds the max degree of the course", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("This Question is already added.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
             else
             {
-                MessageBox.Show("Please Choose an exam and a question to add", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("The total degrees of exam exceeds the max degree of the course", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
 
 
 
 
 
-                //    //if (questions_cmbBox.SelectedValue != null && Exams_cmbBox.SelectedValue != null)
-                //    //{
-                //    //    context.Exam_Question.Add(new Exam_Question
-                //    //    {
-                //    //        Exam_Id = ((Exam)Exams_cmbBox.SelectedValue).Exam_Id,
-                //    //        Question_Id = ((Question)questions_cmbBox.SelectedValue).Question_Id,
-                //    //    });
-                //    //    if (((MCQCouter* MCQDegree)+(TFCouter* TFDegree)+(TextCouter* TextDegree)) <= ((Course)Courses_cmbBox.SelectedValue).Max_Degree)
-                //    //    {
-                //    //        context.SaveChanges();
-                //    //        MessageBox.Show("The Question is added Successfully");
-                //    //    }
-                //    //    else
-                //    //    {
-                //    //        MessageBox.Show("The total degrees of exam exceeds the max degree of the course");
-                //    //    }
-                //    //}
-                //    //else
-                //    //{
-                //    //    MessageBox.Show("Please Choose an exam and a question to add");
-                //    //}
 
 
 
@@ -261,64 +212,58 @@ namespace projectex
 
 
 
-                //    //if (questions_cmbBox.SelectedValue != null && Exams_cmbBox.SelectedValue != null)
-                //    //{
-                //    //    context.Exam_Question.Add(new Exam_Question
-                //    //    {
-                //    //        Exam_Id = ((Exam)Exams_cmbBox.SelectedValue).Exam_Id,
-                //    //        Question_Id = ((Question)questions_cmbBox.SelectedValue).Question_Id,
-                //    //    });
-                //    //    if (((datagrid_showquestionsMCQ.Items.Count-1) *((Exam)(Exams_cmbBox.SelectedValue)).MCQ_Degree
-                //    //        + ((datagrid_showquestionsTF.Items.Count-1)*((Exam)(Exams_cmbBox.SelectedValue)).T_F_Degree)
-                //    //        + ((datagrid_showquestionsText.Items.Count-1)*((Exam)(Exams_cmbBox.SelectedValue)).T_F_Degree)) <= (((Course)Courses_cmbBox.SelectedValue).Max_Degree))
-                //    //    {
-                //    //        context.SaveChanges();
-                //    //        MessageBox.Show("The Question is added Successfully");
-                //    //    }
-                //    //    else
-                //    //    {
-                //    //        MessageBox.Show("The total degrees of exam exceeds the max degree of the course");
-                //    //    }
-                //    //}
-                //    //else
-                //    //{
-                //    //    MessageBox.Show("Please Choose an exam and a question to add");
-                //    //}
 
-                //    //if(((datagrid_showquestionsMCQ.Items.Count-1)*((Exam)(Exams_cmbBox.SelectedValue)).MCQ_Degree)
-                //    //    + ((datagrid_showquestionsTF.Items.Count-1)* ((Exam)(Exams_cmbBox.SelectedValue)).T_F_Degree)
-                //    //    + ((datagrid_showquestionsText.Items.Count-1) * ((Exam)(Exams_cmbBox.SelectedValue)).T_F_Degree) <= ((Course)Courses_cmbBox.SelectedValue).Max_Degree)
-                //    //{           
-                //    //    if (questions_cmbBox.SelectedValue != null && Exams_cmbBox.SelectedValue!=null)
-                //    //    {
-                //    //        context.Exam_Question.Add(new Exam_Question
-                //    //    {
-                //    //        Exam_Id = ((Exam)Exams_cmbBox.SelectedValue).Exam_Id,
-                //    //        Question_Id = ((Question)questions_cmbBox.SelectedValue).Question_Id,
-                //    //    });
-                //    //    context.SaveChanges();
-                //    //    MessageBox.Show("The Question is added Successfully");
-                //    //    }
-                //    //    else
-                //    //    {
-                //    //        MessageBox.Show("Please Choose an exam and a question to add");
-                //    //    }
 
-                //    //}
-                //    //else
-                //    //{
-                //    //    MessageBox.Show("The total degrees of exam exceeds the max degree of the course");
-                //    //}
             }
             catch (Exception E)
             {
-                MessageBox.Show("Some invalid input!! please try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Could not complete the operation. Please check the data and the database connection and try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
         private void QuestionSelect_btn_Click(object sender, RoutedEventArgs e)
         {
             AddQuestionToExam();
             showQuestions();
+        }
+
+        // حذف السؤال المختار في القائمة من الامتحان المختار
+        private void QuestionRemove_btn_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var selectedExam = Exams_cmbBox.SelectedItem as Exam;
+                var selectedQuestion = questions_cmbBox.SelectedItem as Question;
+                if (selectedExam == null || selectedQuestion == null)
+                {
+                    MessageBox.Show("Please Choose an exam and a question to remove", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                var link = context.Exam_Question.FirstOrDefault(eq => eq.Exam_Id == selectedExam.Exam_Id && eq.Question_Id == selectedQuestion.Question_Id);
+                if (link == null)
+                {
+                    MessageBox.Show("This question is not in the exam.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                // سؤال في امتحان أداه طلاب بالفعل لا يُحذف حتى لا يتغير ميزان إجابات سابقة
+                bool hasTakenResults = context.Student_Degree.Any(d => d.Exam_Id == selectedExam.Exam_Id && d.isenterd == 1);
+                if (hasTakenResults)
+                {
+                    MessageBox.Show("Questions cannot be removed after students have taken this exam.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                if (!ConfirmDelete.Ask("Are you sure you want to remove this question from the exam?"))
+                {
+                    return;
+                }
+                context.Exam_Question.Remove(link);
+                context.SaveChanges();
+                MessageBox.Show("The Question is removed from the exam.", "Successfully Completed", MessageBoxButton.OK, MessageBoxImage.Information);
+                showQuestions();
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("Could not remove the question. Please check the database connection and try again.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void Courses_cmbBox_SelectionChanged(object sender, SelectionChangedEventArgs e)

@@ -32,6 +32,11 @@
             <Label Content="* This degree is For each point * " Foreground="red" Margin="30" FontStyle="Oblique" FontSize="12"></Label>
         </WrapPanel>
         <WrapPanel>
+            <Label Content="Duration (minutes)" Margin="20" FontSize="20"></Label>
+            <TextBox BorderBrush="Black" x:Name="Duration_txtBox" Width="80" Height="20" Margin="10" Text="90"></TextBox>
+            <Label Content="* Leave 90 for the default duration * " Foreground="red" Margin="30" FontStyle="Oblique" FontSize="12"></Label>
+        </WrapPanel>
+        <WrapPanel>
             <Button Background="#333333" Foreground="White" x:Name="AddExam" Content="Add Exam" Width="100" Margin="20" Click="AddExam_Click"></Button>
             <Button Background="#333333" Foreground="White" x:Name="PickExam" Content="Pick Exam" Width="100" Margin="20" Click="PickExam_Click"></Button>
         </WrapPanel>

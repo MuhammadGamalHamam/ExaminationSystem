@@ -10,6 +10,7 @@
     <Grid>
         
         <TextBlock HorizontalAlignment="Left" Margin="14,2,0,0" TextWrapping="Wrap" x:Name="welcome" Text="" VerticalAlignment="Top" Height="20" Width="182"/>
+        <Button Background="#333333" Foreground="White" Padding="10" Content="Logout" HorizontalAlignment="Right" Margin="0,2,10,0" VerticalAlignment="Top" Width="90" Click="Logout_Click"/>
         
         <WrapPanel>
             <Button Background="#333333" Foreground="White"   Padding="20" Content="Add Instructor" HorizontalAlignment="Left" Margin="212,27,0,0" VerticalAlignment="Top" Width="147" RenderTransformOrigin="-1.04,-1.075" Click="Button_Click_2"/>
@@ -60,6 +61,18 @@
         </WrapPanel>
         <WrapPanel>
             <Button Background="#333333" Foreground="White"  Padding="20" Content="Make Exam Manually" HorizontalAlignment="Left" Margin="26,336,0,0" VerticalAlignment="Top" Width="163" Height="58" Click="Button_Click_15"/>
+        </WrapPanel>
+        <WrapPanel>
+            <Button Background="#333333" Foreground="White"  Padding="20" Content="Course Results" HorizontalAlignment="Left" Margin="212,420,0,0" VerticalAlignment="Top" Width="147" Height="58" Click="Button_Click_16"/>
+        </WrapPanel>
+        <WrapPanel>
+            <Button Background="#333333" Foreground="White"  Padding="20" Content="Grade Text Answers" HorizontalAlignment="Left" Margin="410,420,0,0" VerticalAlignment="Top" Width="163" Height="58" Click="Button_Click_17"/>
+        </WrapPanel>
+        <WrapPanel>
+            <Button Background="#333333" Foreground="White"  Padding="20" Content="Add Manager" HorizontalAlignment="Left" Margin="26,420,0,0" VerticalAlignment="Top" Width="147" Height="58" Click="Button_Click_18"/>
+        </WrapPanel>
+        <WrapPanel>
+            <Button Background="#333333" Foreground="White"  Padding="20" Content="Update Manager" HorizontalAlignment="Left" Margin="615,420,0,0" VerticalAlignment="Top" Width="147" Height="58" Click="Button_Click_19"/>
         </WrapPanel>
 
 

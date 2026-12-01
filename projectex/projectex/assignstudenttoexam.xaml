@@ -12,6 +12,7 @@
             <Label FontSize="14" Content="Students name" HorizontalAlignment="Left" Margin="16,107,0,0" VerticalAlignment="Top" Width="124"/>
             <ComboBox HorizontalAlignment="Left" Margin="152,255,0,0" VerticalAlignment="Top" Width="120" x:Name="cmb2"/>
             <Button Background="#333333" Foreground="White" Content="save" HorizontalAlignment="Left" Margin="675,372,0,0" VerticalAlignment="Top" Width="76" Click="Button_Click"/>
+            <Button Background="#333333" Foreground="White" Content="Unassign" HorizontalAlignment="Left" Margin="590,372,0,0" VerticalAlignment="Top" Width="76" Click="Unassign_Click"/>
             <DataGrid HorizontalAlignment="Left" x:Name="gridstudent" Height="100" Margin="152,116,0,0" VerticalAlignment="Top" Width="554" SelectionChanged="gridstudent_SelectionChanged"/>
             <Label FontSize="14" Content="Exam name" HorizontalAlignment="Left" Margin="16,248,0,0" VerticalAlignment="Top" Width="96"/>
         </Grid>

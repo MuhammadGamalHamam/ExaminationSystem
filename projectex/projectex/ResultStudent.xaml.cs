@@ -46,39 +46,40 @@ namespace projectex
         public void setToList()
         {
             try
-            { 
-            foreach (var item in Degrees)
             {
-                if (item.Degree >= item.Exam.Course.Min_Degree)
+                foreach (var item in Degrees)
                 {
-                    items.Add(new StudentDegreeViewData
-                    {
-                        Title = item.Exam.Exam_Name,
-                        Completion = item.Degree,
-                        Degree = item.Degree,
-                        color = "green",
-                        max = item.Exam.Course.Max_Degree,
-                        min = item.Exam.Course.Min_Degree
-                    });
-                }
-                else if (item.Degree < item.Exam.Course.Min_Degree)
-                {
-                    items.Add(new StudentDegreeViewData
-                    {
-                        Title = item.Exam.Exam_Name,
-                        Completion = item.Degree,
-                        Degree = item.Degree,
-                        color = "red",
-                        max = item.Exam.Course.Max_Degree,
-                        min = item.Exam.Course.Min_Degree
-                    });
-                }
+                    // مجموع درجات الامتحان نفسه: عدد أسئلة كل نوع × درجة النوع
+                    int mcqCount = item.Exam.Exam_Question.Count(eq => eq.Question.type == 1);
+                    int tfCount = item.Exam.Exam_Question.Count(eq => eq.Question.type == 2);
+                    int textCount = item.Exam.Exam_Question.Count(eq => eq.Question.type == 3);
+                    int examTotal = (mcqCount * item.Exam.MCQ_Degree) + (tfCount * item.Exam.T_F_Degree) + (textCount * item.Exam.Text_Degree);
 
-            }
+                    // حد النجاح للامتحان يتناسب مع حد نجاح الكورس:
+                    // كورس حد نجاحه 50 من 100 وامتحان مجموعه 20 يعني حد نجاح 10 لا 50
+                    int passMark = 0;
+                    if (item.Exam.Course != null && item.Exam.Course.Max_Degree > 0 && examTotal > 0)
+                    {
+                        passMark = (int)Math.Round((double)item.Exam.Course.Min_Degree * examTotal / item.Exam.Course.Max_Degree);
+                    }
+                    int percent = examTotal > 0 ? (int)Math.Round((double)item.Degree * 100 / examTotal) : 0;
+                    bool passed = item.Degree >= passMark;
+
+                    items.Add(new StudentDegreeViewData
+                    {
+                        Title = item.Exam.Exam_Name,
+                        Completion = item.Degree,
+                        Degree = item.Degree,
+                        color = passed ? "green" : "red",
+                        max = examTotal,
+                        min = passMark,
+                        Percent = percent
+                    });
+                }
             }
             catch (Exception E)
             {
-                MessageBox.Show("Some invalid input!! please try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Could not load your results. Please check the database connection and try again.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }
@@ -91,6 +92,7 @@ namespace projectex
         public string color { get; set; }
         public int max { get; set; }
         public int min { get; set; }
+        public int Percent { get; set; }
     }
 }
 

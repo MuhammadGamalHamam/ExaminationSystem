@@ -16,7 +16,7 @@
             <ComboBox HorizontalAlignment="Left"  x:Name="cmb3" Margin="662,101,0,0" VerticalAlignment="Top" Width="120"/>
             <Button Background="#333333" Foreground="White" Content="save" HorizontalAlignment="Left" Margin="662,365,0,0" VerticalAlignment="Top" Width="75" Click="Button_Click"/>
             <TextBox BorderBrush="Black" HorizontalAlignment="Left" Height="23" Margin="165,237,0,0" TextWrapping="Wrap" x:Name="username" Text="" VerticalAlignment="Top" Width="155" RenderTransformOrigin="-0.35,0.63"/>
-            <TextBox BorderBrush="Black" HorizontalAlignment="Left" Height="23" Margin="165,304,0,0" TextWrapping="Wrap" x:Name="passwordtxt" Text="" VerticalAlignment="Top" Width="155" RenderTransformOrigin="-0.192,0.63"/>
+            <PasswordBox BorderBrush="Black" HorizontalAlignment="Left" Height="23" Margin="165,304,0,0" x:Name="passwordtxt" VerticalAlignment="Top" Width="155" RenderTransformOrigin="-0.192,0.63"/>
             <TextBox BorderBrush="Black" HorizontalAlignment="Left" Height="23" Margin="165,169,0,0" TextWrapping="Wrap" x:Name="code" Text="" VerticalAlignment="Top" Width="155"/>
             <Label FontSize="14" Content="Student Name" HorizontalAlignment="Left" Margin="25,95,0,0" VerticalAlignment="Top"/>
             <Label FontSize="14" Content="Student Birthdate" HorizontalAlignment="Left" Margin="593,232,0,0" VerticalAlignment="Top"/>

@@ -1,0 +1,26 @@
+<Window x:Class="projectex.GradeTextAnswers"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:projectex"
+        mc:Ignorable="d"
+        Title="Grade Text Answers" Height="550" Width="900" Loaded="Window_Loaded" FontWeight="Bold" Background="#e1f4f3">
+    <Grid>
+        <Label Content="Exam:" HorizontalAlignment="Left" Margin="20,15,0,0" VerticalAlignment="Top" Width="60"/>
+        <ComboBox x:Name="cmbExams" HorizontalAlignment="Left" Margin="90,15,0,0" VerticalAlignment="Top" Width="300" SelectionChanged="cmbExams_SelectionChanged"/>
+        <DataGrid x:Name="DataGrid1" HorizontalAlignment="Left" Margin="20,60,0,0" VerticalAlignment="Top" Width="840" Height="300" AutoGenerateColumns="False" SelectionChanged="DataGrid1_SelectionChanged">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Student" Binding="{Binding StudentName}" Width="130"/>
+                <DataGridTextColumn Header="Question" Binding="{Binding QuestionText}" Width="200"/>
+                <DataGridTextColumn Header="Student Answer" Binding="{Binding StudentAnswer}" Width="200"/>
+                <DataGridTextColumn Header="Model Answer" Binding="{Binding ModelAnswer}" Width="150"/>
+                <DataGridTextColumn Header="Degree" Binding="{Binding Degree}" Width="60"/>
+                <DataGridTextColumn Header="Max" Binding="{Binding MaxDegree}" Width="50"/>
+            </DataGrid.Columns>
+        </DataGrid>
+        <Label Content="Degree for selected answer:" HorizontalAlignment="Left" Margin="20,380,0,0" VerticalAlignment="Top" Width="200"/>
+        <TextBox BorderBrush="Black" x:Name="txtDegree" HorizontalAlignment="Left" Margin="230,380,0,0" VerticalAlignment="Top" Width="80"/>
+        <Button Background="#333333" Foreground="White" Content="Save Degree" HorizontalAlignment="Left" Margin="330,375,0,0" VerticalAlignment="Top" Width="120" Click="Save_Click"/>
+    </Grid>
+</Window>

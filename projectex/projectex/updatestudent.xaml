@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:projectex"
         mc:Ignorable="d"
-        Title="studentUp" Height="650" Width="900" FontWeight="Bold" Background="#e1f4f3">
+        Title="Update Student" Height="650" Width="900" FontWeight="Bold" Background="#e1f4f3">
     <Grid>
 
         <Grid.RowDefinitions>

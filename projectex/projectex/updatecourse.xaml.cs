@@ -41,7 +41,14 @@ namespace projectex
         }
         private void DataGrid1_Loaded(object sender, RoutedEventArgs e)
         {
-            loadedCourse();
+            try
+            {
+                loadedCourse();
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("Could not load courses. Please check the database connection and try again.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void DataGrid1_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -52,38 +59,32 @@ namespace projectex
             {
                 var branch = c.Branches.ToList();
                 object Item = DataGrid1.SelectedItem;
-                //Instructor_ID.Text = (DataGrid1.SelectedCells[0].Column.GetCellContent(Item) as TextBlock).Text;
                 txtCourseName.Text = (DataGrid1.SelectedCells[1].Column.GetCellContent(Item) as TextBlock).Text;
 
                 txtCourse_EDiscription.Text = (DataGrid1.SelectedCells[2].Column.GetCellContent(Item) as TextBlock).Text;
                 txtMax_Degree.Text = (DataGrid1.SelectedCells[3].Column.GetCellContent(Item) as TextBlock).Text;
-                // Branch_Id.Text = (DataGrid1.SelectedCells[4].Column.GetCellContent(Item) as TextBlock).Text;
                 txtMin_Degree.Text = (DataGrid1.SelectedCells[4].Column.GetCellContent(Item) as TextBlock).Text;
-                var instruct = c.Instructors.ToList();
+                var instruct = c.Instructors.Where(i => i.isdeleted != true).ToList();
                 Instructor_Id.ItemsSource = instruct;
                 Instructor_Id.DisplayMemberPath = "Instructor_Name";
                 Instructor_Id.SelectedValue = "Instructor_Id";
-                //Instructor_Id.SelectedIndex = int.Parse((DataGrid1.SelectedCells[5].Column.GetCellContent(Item) as TextBlock).Text) - 1;
                 int y = int.Parse((DataGrid1.SelectedCells[5].Column.GetCellContent(Item) as TextBlock).Text);
 
                 Instructor_Id.SelectedItem = c.Instructors.Where(c => c.Instructor_Id == y).FirstOrDefault();
-                // login_id.Text = (DataGrid1.SelectedCells[5].Column.GetCellContent(Item) as TextBlock).Text;
                 var track = c.Tracks.ToList();
                 Track_Id.ItemsSource = track;
                 Track_Id.DisplayMemberPath = "Track_Name";
                 Track_Id.SelectedValue = "Track_Id";
-                //Track_Id.SelectedIndex = int.Parse((DataGrid1.SelectedCells[6].Column.GetCellContent(Item) as TextBlock).Text) - 1;
                 int z = int.Parse((DataGrid1.SelectedCells[6].Column.GetCellContent(Item) as TextBlock).Text);
 
                 Track_Id.SelectedItem = c.Tracks.Where(c => c.Track_Id == z).FirstOrDefault();
-                // Manager_Id.Text = (DataGrid1.SelectedCells[6].Column.GetCellContent(Item) as TextBlock).Text;
 
 
             }
             }
             catch (Exception E)
             {
-                MessageBox.Show("Some invalid input!! please try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Could not complete the operation. Please check the data and the database connection and try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -92,30 +93,64 @@ namespace projectex
             try
             { 
             object Item = DataGrid1.SelectedItem;
-            if(txtCourseName.Text!="" && txtCourse_EDiscription.Text!="" && txtMax_Degree.Text!="" && txtMax_Degree.Text!="")
+            if(txtCourseName.Text!="" && txtCourse_EDiscription.Text!="" && txtMax_Degree.Text!="" && txtMin_Degree.Text!="")
             {
+                // نتحقق أن الدرجتين رقمان صحيحان وأن الحد الأدنى بين صفر والحد الأقصى
+                int maxDegree;
+                int minDegree;
+                if (!int.TryParse(txtMax_Degree.Text, out maxDegree) || !int.TryParse(txtMin_Degree.Text, out minDegree) || maxDegree < 0 || minDegree < 0 || minDegree > maxDegree)
+                {
+                    MessageBox.Show("Please enter valid degrees (0 <= Min Degree <= Max Degree).", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
                 if (Item != null)
                 {
                     var Text = (DataGrid1.SelectedCells[0].Column.GetCellContent(Item) as TextBlock).Text;
                     Course z = c.Courses.ToList().FirstOrDefault(c => c.Course_Id == (Convert.ToInt32(Text)));
+                    if (z == null)
+                    {
+                        MessageBox.Show("This course no longer exists.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
 
-                    z.Course_Name = txtCourseName.Text;
-                    z.Course_eDiscription = txtCourse_EDiscription.Text;
-                    z.Max_Degree = int.Parse(txtMax_Degree.Text);
-                    z.Min_Degree = int.Parse(txtMax_Degree.Text);
-                    z.Instructor = (Instructor)Instructor_Id.SelectedValue;
-                    z.Track = (Track)Track_Id.SelectedValue;
+                    // الاسم والوصف يجب ألا يكونا فارغين بعد حذف المسافات
+                    string courseName = txtCourseName.Text == null ? "" : txtCourseName.Text.Trim();
+                    string courseDescription = txtCourse_EDiscription.Text == null ? "" : txtCourse_EDiscription.Text.Trim();
+                    if (courseName == "" || courseDescription == "")
+                    {
+                        MessageBox.Show("Please enter the course name and description.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+                    // المدرس والمسار يجب أن يكونا مختارين قبل الحفظ
+                    var selectedInstructor = Instructor_Id.SelectedItem as Instructor;
+                    var selectedTrack = Track_Id.SelectedItem as Track;
+                    if (selectedInstructor == null || selectedTrack == null)
+                    {
+                        MessageBox.Show("Please choose the instructor and the track.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+
+                    z.Course_Name = courseName;
+                    z.Course_eDiscription = courseDescription;
+                    z.Max_Degree = maxDegree;
+                    z.Min_Degree = minDegree; // كان خطأ قديمًا: تُسند هنا قيمة الحد الأقصى بدل الأدنى
+                    z.Instructor = selectedInstructor;
+                    z.Track = selectedTrack;
                     c.SaveChanges();
                         MessageBox.Show("Course updated successfully", "successfully completed", MessageBoxButton.OK, MessageBoxImage.Information);
 
      
                     loadedCourse();
                 }
+                else
+                {
+                    MessageBox.Show("Please select a course first.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
             }
             }
             catch (Exception E)
             {
-                MessageBox.Show("Some invalid input!! please try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Could not complete the operation. Please check the data and the database connection and try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
 
         }
@@ -129,6 +164,24 @@ namespace projectex
             {
                 var Text = (DataGrid1.SelectedCells[0].Column.GetCellContent(Item) as TextBlock).Text;
                 Course z = c.Courses.ToList().FirstOrDefault(c => c.Course_Id == (Convert.ToInt32(Text)));
+                if (z == null)
+                {
+                    return;
+                }
+                // كورس له امتحانات أو أسئلة أو طلاب مسجلون لا يُحذف حتى لا نكسر سجلات سابقة
+                bool hasExams = c.Exams.Any(ex => ex.Course_Id == z.Course_Id);
+                bool hasQuestions = c.Questions.Any(q => q.Course_Id == z.Course_Id);
+                bool hasStudents = c.Students_Course.Any(sc => sc.Course_Id == z.Course_Id);
+                if (hasExams || hasQuestions || hasStudents)
+                {
+                    MessageBox.Show("This course has exams, questions or enrolled students and cannot be deleted.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                // تأكيد الحذف قبل أي حذف فعلي
+                if (!ConfirmDelete.Ask("Are you sure you want to delete this course?"))
+                {
+                    return;
+                }
                 c.Courses.Remove(z);
                 c.SaveChanges();
                 MessageBox.Show("The Course is deleted", "Deleted Completed", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -144,7 +197,7 @@ namespace projectex
             }
             catch (Exception E)
             {
-                MessageBox.Show("Some invalid input!! please try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Could not complete the operation. Please check the data and the database connection and try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
 
         }

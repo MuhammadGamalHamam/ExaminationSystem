@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:projectex"
         mc:Ignorable="d"
-        Title="update1" Height="600" Width="900" Background="#e1f4f3">
+        Title="Update Instructor" Height="600" Width="900" Background="#e1f4f3">
 
     <Grid>
 

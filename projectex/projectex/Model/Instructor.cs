@@ -33,7 +33,7 @@ namespace projectex
         public Nullable<bool> isdeleted { get; set; }
         public int login_id { get; set; }
         [ForeignKey("Manager_Id")]
-        public virtual Instructor Manager { get; set; }
+        public virtual Manager Manager { get; set; }
 
         [ForeignKey("login_id")]
         public virtual Login_User Login_User { get; set; }
@@ -41,8 +41,6 @@ namespace projectex
         public virtual Branch Branch { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Course> Courses { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<Instructor> Instructors { get; set; }
 
     }
 }

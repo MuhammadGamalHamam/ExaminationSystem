@@ -11,6 +11,7 @@
         <ComboBox HorizontalAlignment="Left" x:Name="cmb1" Margin="212,186,0,0" VerticalAlignment="Top" Width="300"/>
         <Button Background="#333333" Foreground="White"    Content="Enter Exam" HorizontalAlignment="Left" Margin="595,188,0,0" VerticalAlignment="Top" Width="74" Click="Button_Click"/>
         <Button Background="#333333" Foreground="White"    Content="Show Results" HorizontalAlignment="Left" Margin="640,327,0,0" VerticalAlignment="Top" Width="102" Click="Button_Click_1"/>
+        <Button Background="#333333" Foreground="White"    Content="Logout" HorizontalAlignment="Left" Margin="640,10,0,0" VerticalAlignment="Top" Width="102" Click="Logout_Click"/>
 
     </Grid>
 </Window>

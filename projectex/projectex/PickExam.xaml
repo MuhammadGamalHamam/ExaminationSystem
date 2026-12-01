@@ -38,6 +38,7 @@
                 </StackPanel>
             </StackPanel>
             <WrapPanel HorizontalAlignment="Right" Margin="20,0,20,20">
+                <Button  Background="#333333" Foreground="White" x:Name="QuestionRemove_btn" Content="Remove From Exam" Click="QuestionRemove_btn_Click" Margin="0,0,10,0"/>
                 <Button  Background="#333333" Foreground="White" x:Name="QuestionSelect_btn" Content="Add To Exam" Click="QuestionSelect_btn_Click"/>
             </WrapPanel>
         </StackPanel>

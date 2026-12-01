@@ -30,7 +30,6 @@ namespace projectex
         public DateTime Student_BirthDate { get; set; }
 
         [StringLength(450)]
-        [Index(IsUnique = true)]
         public string student_code { get; set; }
 
         public Nullable<bool> isdeleted { get; set; }

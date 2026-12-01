@@ -1,0 +1,24 @@
+<Window x:Class="projectex.CourseResults"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:projectex"
+        mc:Ignorable="d"
+        Title="Course Results" Height="450" Width="800" Loaded="Window_Loaded" FontWeight="Bold" Background="#e1f4f3">
+    <Grid>
+        <Label Content="Exam:" HorizontalAlignment="Left" Margin="20,15,0,0" VerticalAlignment="Top" Width="60"/>
+        <ComboBox x:Name="cmbExams" HorizontalAlignment="Left" Margin="90,15,0,0" VerticalAlignment="Top" Width="300" SelectionChanged="cmbExams_SelectionChanged"/>
+        <DataGrid x:Name="DataGrid1" HorizontalAlignment="Left" Margin="20,60,0,0" VerticalAlignment="Top" Width="740" Height="330" AutoGenerateColumns="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Student" Binding="{Binding StudentName}" Width="180"/>
+                <DataGridTextColumn Header="Degree" Binding="{Binding Degree}" Width="70"/>
+                <DataGridTextColumn Header="Total" Binding="{Binding ExamTotal}" Width="70"/>
+                <DataGridTextColumn Header="Percent %" Binding="{Binding Percent}" Width="80"/>
+                <DataGridTextColumn Header="Pass Mark" Binding="{Binding PassMark}" Width="80"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="110"/>
+                <DataGridTextColumn Header="Result" Binding="{Binding Result}" Width="80"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Window>

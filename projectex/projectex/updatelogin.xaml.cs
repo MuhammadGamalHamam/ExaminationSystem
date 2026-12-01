@@ -32,7 +32,6 @@ namespace projectex
                               {
                                   loginuser.ID,
                                   loginuser.UserName,
-                                  loginuser.Password,
                                   loginuser.Position,
                                   loginuser.position_id,
                               });
@@ -44,13 +43,12 @@ namespace projectex
             { 
             if (DataGrid1.SelectedItem != null)
             {
-                //var loginuser = c.Login_User.ToList();
                 object Item = DataGrid1.SelectedItem;
-                //Instructor_ID.Text = (DataGrid1.SelectedCells[0].Column.GetCellContent(Item) as TextBlock).Text;
                 UserName.Text = (DataGrid1.SelectedCells[1].Column.GetCellContent(Item) as TextBlock).Text;
 
-                Password.Text = (DataGrid1.SelectedCells[2].Column.GetCellContent(Item) as TextBlock).Text;
-                int cell = int.Parse((DataGrid1.SelectedCells[4].Column.GetCellContent(Item) as TextBlock).Text);
+                // نترك خانة كلمة السر فارغة: الفارغ يعني إبقاء كلمة السر الحالية دون تغيير
+                Password.Password = "";
+                int cell = int.Parse((DataGrid1.SelectedCells[3].Column.GetCellContent(Item) as TextBlock).Text);
                 if (cell == 1)
                 {
                     Position.SelectedIndex = 0;
@@ -63,33 +61,16 @@ namespace projectex
                 {
                     Position.SelectedIndex = 2;
                 }
-                //Position.ItemsSource = c.Login_User.Select(c => c.Position).Distinct().ToList();
-                //Position.SelectedIndex = int.Parse((DataGrid1.SelectedCells[4].Column.GetCellContent(Item) as TextBlock).Text)-1;
-                //Position.DisplayMemberPath = "Position";
-                //Position.Text = (DataGrid1.SelectedCells[3].Column.GetCellContent(Item) as TextBlock).Text;
-                // Branch_Id.Text = (DataGrid1.SelectedCells[4].Column.GetCellContent(Item) as TextBlock).Text;
-                //Position_Id.Text = (DataGrid1.SelectedCells[4].Column.GetCellContent(Item) as TextBlock).Text;
-                //var instruct = c.Instructors.ToList();
-                //Instructor_Id.ItemsSource = instruct;
-                //Instructor_Id.DisplayMemberPath = "Instructor_Name";
-                //Instructor_Id.SelectedValue = "Instructor_Id";
-                //Instructor_Id.SelectedIndex = int.Parse((DataGrid1.SelectedCells[5].Column.GetCellContent(Item) as TextBlock).Text) - 1;
 
                 //// login_id.Text = (DataGrid1.SelectedCells[5].Column.GetCellContent(Item) as TextBlock).Text;
-                //var track = c.Tracks.ToList();
-                //Track_Id.ItemsSource = track;
-                //Track_Id.DisplayMemberPath = "Track_Name";
-                //Track_Id.SelectedValue = "Track_Id";
-                //Track_Id.SelectedIndex = int.Parse((DataGrid1.SelectedCells[6].Column.GetCellContent(Item) as TextBlock).Text) - 1;
 
-                // Manager_Id.Text = (DataGrid1.SelectedCells[6].Column.GetCellContent(Item) as TextBlock).Text;
 
 
             }
             }
             catch (Exception E)
             {
-                MessageBox.Show("Some invalid input!! please try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Could not complete the operation. Please check the data and the database connection and try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -102,22 +83,59 @@ namespace projectex
             {
                 var Text = (DataGrid1.SelectedCells[0].Column.GetCellContent(Item) as TextBlock).Text;
                 Login_User z = c.Login_User.ToList().FirstOrDefault(c => c.ID == (Convert.ToInt32(Text)));
-
-                z.UserName = UserName.Text;
-                z.Password = Password.Text;
+                if (z == null)
+                {
+                    return;
+                }
+                // اسم المستخدم يجب ألا يكون فارغًا أو مسافات فقط
+                string newUserName = UserName.Text == null ? "" : UserName.Text.Trim();
+                if (newUserName == "")
+                {
+                    MessageBox.Show("Please enter a username.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                // اسم المستخدم يجب أن يبقى فريدًا بين الحسابات الأخرى
+                bool nameExists = c.Login_User.Any(l => l.ID != z.ID && l.UserName == newUserName);
+                if (nameExists)
+                {
+                    MessageBox.Show("This username already exists for another account.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                // نحدد الدور الجديد من القائمة قبل أي تعديل
+                int newPositionId = z.position_id;
                 if (Position.SelectedIndex == 0)
                 {
-                    z.position_id = 1;
+                    newPositionId = 1;
                 }
                 else if (Position.SelectedIndex == 1)
                 {
-                    z.position_id = 2;
+                    newPositionId = 2;
                 }
                 else if (Position.SelectedIndex == 2)
                 {
-                    z.position_id = 3;
+                    newPositionId = 3;
                 }
-                //===========================================
+                // تغيير الدور مسموح فقط إن وُجد ملف شخص مرتبط بالدور الجديد،
+                // وإلا يدخل المستخدم شاشة برقم صفر بعد تغيير الدور
+                if (newPositionId != z.position_id)
+                {
+                    bool hasProfile = newPositionId == 3
+                        ? c.Students.Any(s => s.login_id == z.ID)
+                        : c.Instructors.Any(i => i.login_id == z.ID);
+                    if (!hasProfile)
+                    {
+                        MessageBox.Show("Cannot change the role: this account has no linked student or instructor record for the new role.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+                }
+
+                z.UserName = newUserName;
+                // نغير كلمة السر فقط إذا كتب المدير كلمة جديدة وإلا نبقي الحالية كما هي
+                if (!string.IsNullOrWhiteSpace(Password.Password))
+                {
+                    z.Password = PasswordHasher.HashPassword(Password.Password);
+                }
+                z.position_id = newPositionId;
                 if (z.position_id == 1)
                 {
                     Position.SelectedIndex = 0;
@@ -136,7 +154,6 @@ namespace projectex
                     z.Position = "Student";
 
                 }
-                //z.position_id = int.Parse(Position_Id.Text);
 
                 c.SaveChanges();
                     MessageBox.Show("Login user updated successfully", "successfully completed", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -147,7 +164,7 @@ namespace projectex
             }
             catch (Exception E)
             {
-                MessageBox.Show("Some invalid input!! please try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Could not complete the operation. Please check the data and the database connection and try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -160,18 +177,34 @@ namespace projectex
             {
                 var Text = (DataGrid1.SelectedCells[0].Column.GetCellContent(Item) as TextBlock).Text;
                 Login_User z = c.Login_User.ToList().FirstOrDefault(c => c.ID == (Convert.ToInt32(Text)));
+                if (z == null)
+                {
+                    return;
+                }
+                // حساب مرتبط بملف مدرس أو طالب أو مدير لا يُحذف حتى لا يبقى الملف بلا حساب دخول
+                bool hasProfile = c.Instructors.Any(i => i.login_id == z.ID) || c.Students.Any(s => s.login_id == z.ID) || c.Managers.Any(m => m.login_id == z.ID);
+                if (hasProfile)
+                {
+                    MessageBox.Show("This login is linked to an instructor, student or manager record. Delete that record first.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                // تأكيد الحذف قبل أي حذف فعلي
+                if (!ConfirmDelete.Ask("Are you sure you want to delete this login user?"))
+                {
+                    return;
+                }
                 c.Login_User.Remove(z);
                 c.SaveChanges();
                     MessageBox.Show("Login user Deleted successfully", "successfully completed", MessageBoxButton.OK, MessageBoxImage.Information);
                     UserName.Text = "";
-                    Password.Text = "";
+                    Password.Password = "";
                     Position.SelectedIndex = -1;
                         loadedLoginUser();
             }
             }
             catch (Exception E)
             {
-                MessageBox.Show("Some invalid input!! please try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Could not complete the operation. Please check the data and the database connection and try again", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }

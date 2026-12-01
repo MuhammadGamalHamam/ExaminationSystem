@@ -1,19 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data.SqlClient;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
-using System.Windows.Threading;
+using System; // استيراد الأنواع الأساسية مثل الاستثناءات
+using System.Collections.Generic; // استيراد القاموس المستخدم لحفظ إجابات الطالب
+using System.Linq; // استيراد الاستعلامات مثل FirstOrDefault و Where
+using System.Text; // استيراد عمليات النصوص
+using System.Threading.Tasks; // استيراد المهام غير المتزامنة
+using System.Windows; // استيراد أساسيات واجهات WPF مثل Window و MessageBox
+using System.Windows.Controls; // استيراد عناصر التحكم مثل الأزرار ومربعات النص
+using System.Windows.Data; // استيراد ربط البيانات
+using System.Windows.Documents; // استيراد عناصر المستندات
+using System.Windows.Input; // استيراد أحداث الإدخال مثل النقر
+using System.Windows.Media; // استيراد الوسائط والرسوم
+using System.Windows.Media.Imaging; // استيراد التعامل مع الصور
+using System.Windows.Shapes; // استيراد الأشكال الرسومية
+using System.Windows.Threading; // استيراد مؤقت الواجهة DispatcherTimer
 
+// مساحة الاسم نفسها المستخدمة في باقي المشروع
 namespace projectex
 {
     /// <summary>
@@ -27,17 +27,26 @@ namespace projectex
         MC_Question[] Chooses;
         Dictionary<int, string> Answer = new Dictionary<int, string>();
         int currentQuestion;
-      
+
 
         int user_id;
         int ExamId;
+        // علامة تمنع تنفيذ التسليم مرتين (ضغطة مزدوجة أو انتهاء المؤقت بعد التسليم)
+        bool _submitted = false;
         public displayexam(int userid, int examid)
         {
             user_id = userid;
             currentQuestion = 0;
             Questions = getExamByIdCourse(examid);
-           
+
             InitializeComponent();
+            // امتحان بلا أسئلة لا يُفتح أصلًا: رسالة ثم إغلاق دون استهلاك المحاولة
+            if (Questions.Length == 0)
+            {
+                MessageBox.Show("This exam has no questions yet. Please contact your instructor.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                this.Loaded += (s, e) => this.Close();
+                return;
+            }
             setAnswerKey();
             createBody();
             time();
@@ -46,6 +55,11 @@ namespace projectex
 
         public void createBody()
         {
+            // حماية دفاعية: لا شيء يُعرض إن لم توجد أسئلة
+            if (Questions.Length == 0)
+            {
+                return;
+            }
             Viewbox viewbox = new Viewbox();
 
             EXName.Content = Questions[0].Course.Course_Name + " Exam";
@@ -154,32 +168,17 @@ namespace projectex
         }
 
 
-        public void createButtonFinish()
-        {
-            Finish.Click += new RoutedEventHandler(save);
-        }
         public Question[] getExamByIdCourse(int examid)
         {
-          
 
+            // نرتب الأسئلة بترتيب إضافتها حتى يراها كل طالب بنفس الترتيب
             var questions =
                 (from e in Context.Exam_Question
                  where e.Exam_Id == examid
+                 orderby e.Exam_Question_Id
                  select e.Question).ToArray();
 
             ExamId = examid;
-
-            return questions;
-        }
-        public Question[] getExam(int IdExam)
-        {
-            var questions =
-                (from e in Context.Exam_Question
-                 where e.Exam_Id == IdExam
-                 select e.Question).ToArray();
-
-            if (questions.Length > 0)
-                ExamId = IdExam;
 
             return questions;
         }
@@ -204,7 +203,21 @@ namespace projectex
         TimeSpan _time;
         public void time()
         {
-            _time = TimeSpan.FromHours(1.5);
+            // مدة الامتحان من حقل DurationMinutes في الامتحان، والافتراضي 90 دقيقة إن لم تُضبط
+            int minutes = 90;
+            try
+            {
+                var examRow = Context.Exams.FirstOrDefault(e => e.Exam_Id == ExamId);
+                if (examRow != null && examRow.DurationMinutes.HasValue && examRow.DurationMinutes.Value > 0)
+                {
+                    minutes = examRow.DurationMinutes.Value;
+                }
+            }
+            catch
+            {
+                // أي خطأ في قراءة المدة يعيدنا للافتراضي دون منع الامتحان
+            }
+            _time = TimeSpan.FromMinutes(minutes);
 
             _timer = new DispatcherTimer(new TimeSpan(0, 0, 1), DispatcherPriority.Normal, delegate
             {
@@ -223,28 +236,177 @@ namespace projectex
 
         }
 
+        // عند إغلاق النافذة نوقف المؤقت حتى لا يبقى حيًا بعدها ويعيد التسليم
+        protected override void OnClosed(EventArgs e)
+        {
+            try
+            {
+                if (_timer != null)
+                {
+                    _timer.Stop();
+                }
+            }
+            catch
+            {
+            }
+            base.OnClosed(e);
+        }
+
         private void save(object sender, RoutedEventArgs e)
         {
-            Context context = new Context();
-
-            int tf = -1;
-            for (int i = 0; i < Questions.Length; i++)
+            // حارس التسليم المزدوج: أي استدعاء ثانٍ يخرج فورًا دون إعادة حفظ
+            if (_submitted)
             {
-                if (Questions[i].type == 2)
-                {
-                    if (Answer[i] == "False")
-                        tf = 0;
-                    if (Answer[i] == "True")
-                        tf = 1;
-                }
-                if (Answer[i] != "")
-                    context.Database.ExecuteSqlCommand($"Answer_Question_proc {user_id},{ExamId},{Questions[i].Question_Id} ,[{Answer[i]}],{tf} ;", parameters: new object[] { });
+                return;
             }
-            ResultStudent result = new ResultStudent(user_id); //Id student
-            result.Show();
-            this.Close();
+            _submitted = true;
+            // نعطل زر Finish فورًا حتى لا تُضغط مرتين
+            try
+            {
+                Finish.IsEnabled = false;
+            }
+            catch
+            {
+            }
+            // نوقف المؤقت فور بدء التسليم حتى لا يعيد استدعاء save عند انتهاء الوقت
+            try
+            {
+                if (_timer != null)
+                {
+                    _timer.Stop();
+                }
+            }
+            catch
+            {
+            }
 
+            try
+            {
+                // إن كان السؤال الحالي نصيًا والطالب ما زال يكتب فيه، نجمع نصه الآن
+                // لأن حدث LostFocus قد لا يكون قد أُطلق بعد
+                if (currentQuestion >= 0 && currentQuestion < Questions.Length && Questions[currentQuestion].type == 3)
+                {
+                    foreach (var child in stackPanel.Children)
+                    {
+                        var textBox = child as TextBox;
+                        if (textBox != null)
+                        {
+                            Answer[currentQuestion] = textBox.Text;
+                            break;
+                        }
+                    }
+                }
 
+                // التصحيح كله هنا في C# (بدل الإجراء المخزن الغائب):
+                // اختيار من متعدد: تطابق نص الخيار المختار مع الخيار الصحيح الوحيد
+                // صح/خطأ: تطابق القيمة مع الإجابة الصحيحة المخزنة
+                // نصي: مطابقة حرفية بعد حذف المسافات وتجاهل حالة الأحرف،
+                // ويمكن للمدرس تعديل درجته يدويًا لاحقًا من شاشة تصحيح النصي
+                using (var db = new Context())
+                {
+                    var exam = db.Exams.FirstOrDefault(x => x.Exam_Id == ExamId);
+                    if (exam == null)
+                    {
+                        MessageBox.Show("Exam not found.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                        _submitted = false;
+                        Finish.IsEnabled = true;
+                        return;
+                    }
+
+                    int total = 0;
+                    for (int i = 0; i < Questions.Length; i++)
+                    {
+                        var question = Questions[i];
+                        string studentAnswer = Answer.ContainsKey(i) ? Answer[i] : "";
+                        int degree = 0;
+
+                        // ننشئ صف إجابة لكل سؤال حتى المتروك فارغًا (درجة صفر)
+                        // حتى يراه المدرس في شاشة التصحيح ويميزه عن "لم يُعرض"
+                        var studentAnswerRow = new Student_Answer
+                        {
+                            Student_Id = user_id,
+                            Exam_Id = ExamId,
+                            Question_id = question.Question_Id
+                        };
+                        db.Student_Answer.Add(studentAnswerRow);
+
+                        if (question.type == 1) // اختيار من متعدد
+                        {
+                            var correctOption = db.MC_Question
+                                .Where(c => c.Question_Id == question.Question_Id && c.MCQ_Istrue)
+                                .Select(c => c.MCQ_Option)
+                                .FirstOrDefault();
+                            if (!string.IsNullOrEmpty(studentAnswer) && correctOption != null && studentAnswer == correctOption)
+                            {
+                                degree = exam.MCQ_Degree;
+                            }
+                            studentAnswerRow.MCQ_Answer.Add(new MCQ_Answer { Answer = studentAnswer, answer_degree = degree });
+                        }
+                        else if (question.type == 2) // صح / خطأ
+                        {
+                            var correctRow = db.TrueAndFalse_Question
+                                .FirstOrDefault(c => c.Question_Id == question.Question_Id);
+                            bool? studentBool = null;
+                            if (studentAnswer == "True")
+                            {
+                                studentBool = true;
+                            }
+                            else if (studentAnswer == "False")
+                            {
+                                studentBool = false;
+                            }
+                            if (correctRow != null && studentBool.HasValue && studentBool.Value == correctRow.TAndF_Correct_Answer)
+                            {
+                                degree = exam.T_F_Degree;
+                            }
+                            studentAnswerRow.TrueAndFalse_Answer.Add(new TrueAndFalse_Answer { TAndF_Answer = studentBool, answer_degree = degree });
+                        }
+                        else // سؤال نصي
+                        {
+                            var correctRow = db.Text_Question
+                                .FirstOrDefault(c => c.Question_Id == question.Question_Id);
+                            if (!string.IsNullOrEmpty(studentAnswer) && correctRow != null && correctRow.Text_Correct_Answer != null
+                                && string.Equals(studentAnswer.Trim(), correctRow.Text_Correct_Answer.Trim(), StringComparison.OrdinalIgnoreCase))
+                            {
+                                degree = exam.Text_Degree;
+                            }
+                            studentAnswerRow.Text_Answer.Add(new Text_Answer { Text_Answer1 = studentAnswer, answer_degree = degree });
+                        }
+
+                        total += degree;
+                    }
+
+                    // نحدّث درجة الطالب ونعلّم الامتحان كمؤدًى هنا فقط بعد نجاح الحفظ
+                    var degreeRow = db.Student_Degree.FirstOrDefault(d => d.Student_Id == user_id && d.Exam_Id == ExamId);
+                    if (degreeRow == null)
+                    {
+                        degreeRow = new Student_Degree { Student_Id = user_id, Exam_Id = ExamId, Degree = 0, isenterd = 0 };
+                        db.Student_Degree.Add(degreeRow);
+                    }
+                    degreeRow.Degree = total;
+                    degreeRow.isenterd = 1;
+
+                    // حفظة واحدة لكل الإجابات والدرجة: إما أن تُحفظ كلها أو لا شيء
+                    db.SaveChanges();
+                }
+
+                ResultStudent result = new ResultStudent(user_id); //Id student
+                result.Show();
+                this.Close();
+            }
+            catch (Exception)
+            {
+                // فشل الحفظ لا يغلق النافذة: نسمح للطالب بإعادة المحاولة
+                _submitted = false;
+                try
+                {
+                    Finish.IsEnabled = true;
+                }
+                catch
+                {
+                }
+                MessageBox.Show("Could not save your answers. Please check the connection and try again.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 }
